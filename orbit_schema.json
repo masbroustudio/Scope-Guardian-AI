@@ -1,0 +1,85 @@
+{
+  "$schema": "https://gitlab.com/schemas/orbit/graph-schema.json",
+  "name": "GitLab Orbit SDLC Compliance Schema",
+  "version": "1.0.0",
+  "nodes": [
+    {
+      "type": "Epic",
+      "properties": {
+        "id": "integer",
+        "title": "string",
+        "description": "string",
+        "labels": "array"
+      }
+    },
+    {
+      "type": "Issue",
+      "properties": {
+        "id": "integer",
+        "title": "string",
+        "description": "string",
+        "state": "string",
+        "weight": "integer"
+      }
+    },
+    {
+      "type": "MergeRequest",
+      "properties": {
+        "id": "integer",
+        "title": "string",
+        "description": "string",
+        "source_branch": "string",
+        "target_branch": "string",
+        "diff_path": "string"
+      }
+    },
+    {
+      "type": "Commit",
+      "properties": {
+        "sha": "string",
+        "message": "string",
+        "author": "string",
+        "timestamp": "string"
+      }
+    },
+    {
+      "type": "CodeFile",
+      "properties": {
+        "path": "string",
+        "language": "string",
+        "loc": "integer"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "relation": "BELONGS_TO",
+      "from": "Issue",
+      "to": "Epic"
+    },
+    {
+      "relation": "IMPLEMENTS",
+      "from": "MergeRequest",
+      "to": "Issue"
+    },
+    {
+      "relation": "CONTAINS",
+      "from": "MergeRequest",
+      "to": "Commit"
+    },
+    {
+      "relation": "MODIFIES",
+      "from": "Commit",
+      "to": "CodeFile"
+    },
+    {
+      "relation": "DEVIATES_FROM",
+      "from": "CodeFile",
+      "to": "Issue",
+      "properties": {
+        "reason": "string",
+        "confidence_score": "float"
+      }
+    }
+  ]
+}

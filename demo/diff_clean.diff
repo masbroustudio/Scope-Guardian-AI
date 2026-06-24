@@ -1,0 +1,65 @@
+diff --git a/src/components/GitLabLogin.tsx b/src/components/GitLabLogin.tsx
+new file mode 100644
+index 0000000..9dfb832
+--- /dev/null
++++ b/src/components/GitLabLogin.tsx
+@@ -0,0 +1,48 @@
++import React, { useState } from 'react';
++
++export const GitLabLogin = () => {
++  const [username, setUsername] = useState('');
++  const [pat, setPat] = useState('');
++  const [error, setError] = useState('');
++  const [loading, setLoading] = useState(false);
++
++  const handleLogin = async (e: React.FormEvent) => {
++    e.preventDefault();
++    setLoading(true);
++    setError('');
++    try {
++      const response = await fetch('https://gitlab.com/api/v4/user', {
++        headers: { 'Private-Token': pat }
++      });
++      if (!response.ok) throw new Error('Invalid GitLab credentials');
++      const data = await response.json();
++      alert(`Authenticated as ${data.username}`);
++    } catch (err: any) {
++      setError(err.message || 'Authentication failed');
++    } finally {
++      setLoading(false);
++    }
++  };
++
++  return (
++    <div className="login-container">
++      <h2>GitLab Authentication</h2>
++      <form onSubmit={handleLogin}>
++        <div className="form-group">
++          <label>GitLab Username</label>
++          <input value={username} onChange={e => setUsername(e.target.value)} required />
++        </div>
++        <div className="form-group">
++          <label>Personal Access Token (PAT)</label>
++          <input type="password" value={pat} onChange={e => setPat(e.target.value)} required />
++        </div>
++        {error && <p className="error">{error}</p>}
++        <button type="submit" disabled={loading}>
++          {loading ? 'Authenticating...' : 'Connect GitLab'}
++        </button>
++      </form>
++    </div>
++  );
++};
+diff --git a/src/App.tsx b/src/App.tsx
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -10,3 +10,6 @@
++import { GitLabLogin } from './components/GitLabLogin';
++
+ function App() {
+   return (
+     <>
++      <GitLabLogin />
+     </>
+   );
+ }

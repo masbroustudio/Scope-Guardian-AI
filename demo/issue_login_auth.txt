@@ -1,0 +1,8 @@
+Title: Implement Basic authentication with GitLab Credentials
+Description:
+We need to implement a user login screen that integrates with GitLab credentials.
+The user should be able to input their GitLab username and Personal Access Token (PAT).
+On submit, we will authenticate the user via the GitLab API.
+We must handle basic error responses (invalid credentials, network issues).
+The component should be styled cleanly using existing theme variables.
+Do not add any additional dashboards, custom settings, or secondary integrations at this stage. Keep the PR focused solely on authentication.

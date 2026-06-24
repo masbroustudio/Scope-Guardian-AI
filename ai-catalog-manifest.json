@@ -1,0 +1,42 @@
+{
+  "agent_id": "scope-guardian-ai",
+  "name": "Scope Guardian AI",
+  "description": "Agentic AI to detect scope creep on GenAI projects. Uses GitLab Orbit context to identify features outside the issue scope.",
+  "version": "1.0.0",
+  "author": "Antigravity Dev Team",
+  "category": "Governance & Quality",
+  "visibility": "public",
+  "duo_integration": {
+    "enabled": true,
+    "trigger_events": [
+      "merge_request.create",
+      "merge_request.update"
+    ],
+    "orbit_context": {
+      "traverse_depth": 2,
+      "entities": ["issue", "epic", "merge_request", "commit", "code_file"],
+      "relations": ["implements", "relates_to", "authored_by"]
+    }
+  },
+  "configuration_schema": {
+    "properties": {
+      "min_compliance_score": {
+        "type": "integer",
+        "default": 80,
+        "description": "Minimum scope compliance score before triggering a merge block or alarm."
+      },
+      "auto_comment": {
+        "type": "boolean",
+        "default": true,
+        "description": "Whether to automatically post a review comment listing scope deviations on the MR."
+      },
+      "alert_labels": {
+        "type": "array",
+        "items": { "type": "string" },
+        "default": ["scope-creep", "needs-review"],
+        "description": "GitLab labels to apply when scope compliance is low."
+      }
+    }
+  },
+  "system_prompt": "You are Scope Guardian AI, an expert agent integrated with GitLab Duo and Orbit. Your task is to analyze Merge Requests, parse their commit diffs, and traverse the GitLab Orbit graph to compare changes with the original Issue/Epic specs. Compute a scope compliance score out of 100 and identify deviations. For each deviation, provide a clear recommendation: KEEP, POSTPONE, or REJECT, along with a solid governance rationale."
+}
