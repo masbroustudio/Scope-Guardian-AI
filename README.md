@@ -5,49 +5,58 @@ Scope Guardian AI leverages **GitLab Orbit** property graphs to analyze Merge Re
 
 ---
 
-## 🚀 Key Features
-
-*   **Scope Compliance Checker (Agent):** Parses MR file changes and compares code semantics against target Issue/Epic specifications. Outputs a compliance score out of 100.
-*   **Scope Deviation Analyzer (Flow):** Identifies specific creep triggers (e.g. settings panels, theme customizers, unplanned widget modules) and provides governance recommendations: `KEEP` (supporting additions), `POSTPONE` (valid but out-of-scope), or `REJECT` (harmful/bloat code).
-*   **GitLab Orbit Integration:** Traverses the ClickHouse/DuckDB property graph relations (`MergeRequest -> IMPLEMENTS -> Issue -> BELONGS_TO -> Epic`) to understand scope boundaries.
-*   **AI Catalog Ready:** Bundled with a configuration manifest schema for immediate publication to the GitLab Duo Agent Platform.
+## 💡 Inspiration
+In fast-paced Generative AI development, developers often suffer from "feature creep"—adding unplanned customizations, secondary integrations, or over-engineered utility code. This delays releases, increases code-review fatigue, and inflates testing overhead. We were inspired to build a governance companion that automatically warns developers and maintainers when code changes deviate from issue specifications, helping teams ship faster and stay focused.
 
 ---
 
-## 🛠️ Technology Stack
-
-1.  **Core Logic:** Python 3.12 (CLI tool for developer workflows and CI/CD pipelines).
-2.  **Frontend Dashboard:** React, Vite, TypeScript, and Vanilla CSS (high-fidelity dark mode with glassmorphic visuals & micro-animations).
-3.  **Context Store:** GitLab Orbit Graph API & JSON manifests.
+## 🔍 What it does
+1.  **Parses Git Diffs:** Reads the code modifications (additions and deletions) inside a Merge Request.
+2.  **Traverses GitLab Orbit:** Queries the Orbit graph database to retrieve parent epics and target issue nodes.
+3.  **Heuristic Scope Verification:** Compares the semantics of added code lines against issue requirements.
+4.  **Flags Deviations:** Automatically alerts developers on specific scope creep triggers (e.g., customizers, extra buttons, secondary features) that are out-of-scope.
+5.  **Recommends Actions:** Assigns clear risk-based decisions:
+    *   `REJECT`: Unplanned modules that must be removed.
+    *   `POSTPONE`: Valid features that should be deferred to a separate MR or future epic.
+    *   `KEEP`: Minor refactors or required code.
 
 ---
 
-## 📂 Project Structure
+## ⚙️ How we built it
+*   **Analysis Core (`scope_guardian.py`):** Built using Python 3.12, allowing developers to execute scans locally in command-line terminals or integrate them into CI/CD pipelines.
+*   **Orbit Graph Representation (`orbit_schema.json`):** Formulated property graph nodes (`Epic`, `Issue`, `MergeRequest`, `CodeFile`) and edges (`IMPLEMENTS`, `DEVIATES_FROM`) to describe how Orbit represents context.
+*   **Web Portal & Landing Page (`src/App.tsx`):** A high-fidelity dashboard and landing page built with React, Vite, TypeScript, and Vanilla CSS. It provides visual demonstrations of MR scans, interactive graph visualizers, and AI Catalog sync tools.
+*   **Manifest publishing (`ai-catalog-manifest.json`):** Created the metadata configuration for seamless registration inside the GitLab Duo AI Catalog.
 
-```
-├── demo/
-│   ├── issue_login_auth.txt    # Mock target Issue specification
-│   ├── diff_clean.diff         # 100% compliant MR diff example
-│   └── diff_creep.diff         # Creep-ridden MR diff (themes, exports, etc.)
-├── src/
-│   ├── App.tsx                 # Interactive Dashboard UI
-│   ├── index.css               # Premium design system styles
-│   └── main.tsx                # App entrypoint
-├── scope_guardian.py           # Core CLI compliance checker & analyzer
-├── ai-catalog-manifest.json    # GitLab Duo AI Catalog publishing config
-├── orbit_schema.json           # GitLab Orbit database graph nodes & edges
-├── index.html                  # Dashboard HTML template with SEO configurations
-└── package.json                # Frontend dependencies
-```
+---
+
+## 🧠 Challenges we ran into
+One major challenge was false positives for code syntax words. For example, standard JS `export const` syntax was flagged as a "data export widget" deviation. We resolved this by building syntax-aware regex filters that bypass native language keywords and target functional additions (like checking if download features, blobs, or file exports are actually triggered).
+
+---
+
+## 🏆 Accomplishments that we're proud of
+*   **Type Safety:** Achieving 100% type safety in TypeScript with no compiler warnings (`npx tsc --noEmit` runs cleanly).
+*   **Interactive Visuals:** Building a premium, responsive dashboard and a glassmorphic landing page inspired by modern visual trends.
+*   **Production Readiness:** Delivering a dual-mode project that runs as an executable Python script and compiles into a static website ready for Vercel deployment.
+
+---
+
+## 📖 What we learned
+We learned the power of GitLab Orbit's graph-based representation. By connecting code commits and files directly to issue contexts, AI agents can perform deep reasoning on *why* a change occurred rather than just *what* changed, representing a massive shift in automated software engineering governance.
+
+---
+
+## 🚀 What's next for Scope Guardian AI
+*   **Vector Search Extensions:** Integrate embedding comparisons to check semantic overlap between issue descriptions and code comment documentations.
+*   **Automated MR Splitting:** Enable the agent to automatically split crept MRs into two separate branches: one containing the compliant issue code, and one containing the postponed extra features.
+*   **Developer Training Logs:** Log creep trends over time to help teams identify who might benefit from design scope training.
 
 ---
 
 ## ⚡ Quick Start
 
 ### 1. Core Logic CLI (Python)
-
-Run the analyzer against the mock MR diffs directly from your terminal:
-
 ```bash
 # Test a 100% Compliant Merge Request
 python scope_guardian.py --diff demo/diff_clean.diff --issue demo/issue_login_auth.txt
@@ -56,15 +65,7 @@ python scope_guardian.py --diff demo/diff_clean.diff --issue demo/issue_login_au
 python scope_guardian.py --diff demo/diff_creep.diff --issue demo/issue_login_auth.txt
 ```
 
-To output results in JSON format (e.g. for CI/CD integrations):
-```bash
-python scope_guardian.py --diff demo/diff_creep.diff --issue demo/issue_login_auth.txt --json
-```
-
 ### 2. Interactive Web Dashboard (React)
-
-Launch the high-fidelity UI locally to run visual checks, inspect the Orbit graph relation traces, adjust compliance metrics, and simulate AI Catalog syncs.
-
 ```bash
 # Install dependencies
 npm install
@@ -72,46 +73,3 @@ npm install
 # Start the local development server
 npm run dev
 ```
-
----
-
-## 📋 Devpost Submission Draft
-
-### 💡 Inspiration
-Generative AI projects move fast, which often leads to "feature creep" or developers over-engineering solutions beyond the agreed-upon scope. This delays releases, increases code-review fatigue, and inflates testing overhead. We built **Scope Guardian AI** to act as a governance companion that automatically warns developers and maintainers when code changes deviate from issue specifications.
-
-### 🔍 What it does
-1.  **Analyzes Git Diffs:** Inspects additions and deletions inside the MR.
-2.  **Queries GitLab Orbit:** Uses the Orbit property graph to pull semantic requirements from parent epics and target issue nodes.
-3.  **Flags Deviations:** Automatically scans for creep signatures (e.g., customizers, extra buttons, secondary features) that aren't mentioned in the issue.
-4.  **Generates Governance Alerts:** Recommends action paths (`KEEP`, `POSTPONE`, `REJECT`) with clear, risk-based rationales.
-
-### ⚙️ How we built it
-*   **The Backend Analysis Engine (`scope_guardian.py`):** A custom Python script designed for local CLI and CI/CD pipelines. It performs keyword semantic alignment and flags creep signatures.
-*   **The Orbit Graph Schema (`orbit_schema.json`):** Mapped out nodes (`Epic`, `Issue`, `MergeRequest`, `CodeFile`) and edges (`IMPLEMENTS`, `DEVIATES_FROM`) representing the GitLab Orbit structure.
-*   **The Dashboard (`src/App.tsx`):** A sleek, dark-mode, glassmorphic UI built in React + TS where reviewers can toggle between MRs, view code diffs, visualize compliance scores, inspect Orbit relationships, and configure agent parameters.
-
-### 🧠 Challenges we ran into
-Standard keyword presence matching yields high false-positives for syntax keywords (e.g. matching standard JS `export const` declarations against an issue instruction saying "Do not add custom config export tools"). We solved this by developing syntax-aware filters that bypass language-native keywords and focus strictly on functional additions.
-
-### 🏆 Accomplishments we're proud of
-*   Achieving **100% TypeScript type safety** (`tsc --noEmit` runs flawlessly).
-*   Creating a highly polished, responsive interface that brings the GitLab Orbit relationship graph to life.
-*   Designing an agent workflow that can be easily plugged into GitLab Duo AI Catalog using the standard `ai-catalog-manifest.json`.
-
-### 📖 What we learned
-We learned the power of GitLab Orbit's graph representation. Having a queryable property graph that connects issues, code commits, and code files makes it possible for AI agents to reason about *why* a file was changed, rather than just *what* was changed.
-
----
-
-## 🎥 Video Demo Guide (≤ 3 Minutes)
-
-Use the following outline to record your demo:
-
-1.  **Introduction (0:00 - 0:45):** Explain the problem of scope creep in fast-moving GenAI projects. Introduce Scope Guardian AI as a GitLab Duo agent powered by GitLab Orbit.
-2.  **CLI Demo (0:45 - 1:30):** Show a terminal window. Run the compliance check on `demo/diff_clean.diff` showing a 100% compliant run. Then run it on `demo/diff_creep.diff` to show how the tool instantly flags creep.
-3.  **Dashboard walkthrough (1:30 - 2:30):** Switch to the web browser. Show the interactive dashboard:
-    *   Toggle between MR-104 (Compliant) and MR-106 (Creep) to show the gauge change colors.
-    *   Show the **Orbit Graph** tab and explain how the agent traces dependencies to detect deviations.
-    *   Show the **AI Catalog Manifest** editor and demonstrate updating the settings.
-4.  **Conclusion (2:30 - 3:00):** Highlight the benefits of automated scope governance for code maintainers. Wrap up with the Devpost track details.
